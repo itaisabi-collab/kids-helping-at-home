@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>למה אני צריך לעזור בבית?</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;600;700;800;900&display=swap');
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+:root {
+  --black: #000000;
+  --white: #f5f5f7;
+  --gray: #86868b;
+  --blue: #2997ff;
+  --purple: #bf5af2;
+  --pink: #ff375f;
+  --orange: #ff9f0a;
+  --green: #30d158;
+  --yellow: #ffd60a;
+}
+
+html, body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: var(--black);
+  font-family: 'Heebo', -apple-system, BlinkMacSystemFont, sans-serif;
+  -webkit-font-smoothing: antialiased;
+  cursor: none;
+}
+
+body.show-cursor { cursor: auto; }
+
+.deck {
+  width: 100vw;
+  height: 100vh;
+  position: relative;
+}
+
+.slide {
+  position: absolute;
+  top: 0; left: 0; right: 0; bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 500ms ease;
+}
+
+.slide.active {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.slide.active .reveal {
+  animation: fadeUp 700ms ease forwards;
+}
+
+.slide.active .reveal-delay-1 { animation-delay: 150ms; }
+.slide.active .reveal-delay-2 { animation-delay: 300ms; }
+.slide.active .reveal-delay-3 { animation-delay: 450ms; }
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(35px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes bounce {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-20px); }
+}
+
+.bg-black {
+  background: var(--black);
+  color: var(--white);
+}
+
+.bg-purple {
+  background: linear-gradient(135deg, #5e2ca5 0%, #a26fdb 100%);
+  color: var(--white);
+}
+
+.bg-blue {
+  background: linear-gradient(135deg, #1e3a8a 0%, #3b82f6 100%);
+  color: var(--white);
+}
+
+.bg-green {
+  background: linear-gradient(135deg, #065f46 0%, #10b981 100%);
+  color: var(--white);
+}
+
+.bg-orange {
+  background: linear-gradient(135deg, #c2410c 0%, #f97316 100%);
+  color: var(--white);
+}
+
+.bg-pink {
+  background: linear-gradient(135deg, #be123c 0%, #f43f5e 100%);
+  color: var(--white);
+}
+
+.hero-title {
+  font-size: clamp(3rem, 8vw, 7rem);
+  font-weight: 900;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  opacity: 0;
+}
+
+.statement {
+  font-size: clamp(2rem, 5vw, 4rem);
+  font-weight: 700;
+  line-height: 1.3;
+  max-width: 900px;
+  opacity: 0;
+}
+
+.subtitle {
+  font-size: clamp(1.3rem, 2.5vw, 2rem);
+  font-weight: 400;
+  color: rgba(255,255,255,0.8);
+  margin-top: 20px;
+  opacity: 0;
+}
+
+.big-emoji {
+  font-size: clamp(6rem, 14vw, 12rem);
+  line-height: 1;
+  opacity: 0;
+  margin-bottom: 30px;
+}
+
+.emoji-bounce {
+  animation: bounce 2s ease infinite;
+}
+
+.gradient-rainbow {
+  background: linear-gradient(135deg, #ff375f, #ff9f0a, #ffd60a, #30d158, #2997ff, #bf5af2);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.reason-card {
+  background: rgba(255,255,255,0.1);
+  border: 2px solid rgba(255,255,255,0.2);
+  border-radius: 40px;
+  padding: 50px 40px;
+  max-width: 850px;
+  width: 100%;
+  opacity: 0;
+  backdrop-filter: blur(10px);
+}
+
+.reason-emoji {
+  font-size: 4rem;
+  margin-bottom: 20px;
+}
+
+.reason-title {
+  font-size: 2.8rem;
+  font-weight: 800;
+  color: var(--white);
+  margin-bottom: 20px;
+  line-height: 1.2;
+}
+
+.reason-desc {
+  font-size: 1.6rem;
+  font-weight: 400;
+  color: rgba(255,255,255,0.9);
+  line-height: 1.6;
+}
+
+.navigation {
+  position: fixed;
+  bottom: 40px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  gap: 15px;
+  z-index: 1000;
+}
+
+.nav-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.3);
+  cursor: pointer;
+  transition: all 300ms ease;
+}
+
+.nav-dot.active {
+  background: var(--white);
+  transform: scale(1.4);
+}
+
+.nav-arrow {
+  position: fixed;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 55px;
+  height: 55px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 1000;
+  transition: all 300ms ease;
+  font-size: 1.8rem;
+  color: var(--white);
+  backdrop-filter: blur(10px);
+}
+
+.nav-arrow:hover {
+  background: rgba(255,255,255,0.25);
+  transform: translateY(-50%) scale(1.1);
+}
+
+.nav-arrow.prev { left: 40px; }
+.nav-arrow.next { right: 40px; }
+
+@media (max-width: 768px) {
+  .nav-arrow {
+    top: auto;
+    bottom: 120px;
+    transform: none;
+    width: 45px;
+    height: 45px;
+    font-size: 1.5rem;
+    background: rgba(255,255,255,0.25);
+  }
+  
+  .nav-arrow:hover {
+    transform: scale(1.1);
+  }
+  
+  .nav-arrow.prev { left: 20px; }
+  .nav-arrow.next { right: 20px; }
+}
+
+.glow-circle {
+  position: absolute;
+  width: 600px;
+  height: 600px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(191,90,242,0.4) 0%, transparent 70%);
+  filter: blur(100px);
+  pointer-events: none;
+  opacity: 0.7;
+}
+
+.glow-circle.center {
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+
+@media (max-width: 768px) {
+  .slide { padding: 40px 20px; }
+  .reason-card { padding: 35px 25px; }
+  .reason-emoji { font-size: 3rem; }
+  .reason-title { font-size: 2rem; }
+  .reason-desc { font-size: 1.3rem; }
+}
+</style>
+</head>
+<body class="show-cursor">
+
+<div class="deck">
+
+<!-- SLIDE 1: Title -->
+<div class="slide bg-black active">
+  <div class="glow-circle center"></div>
+  <div class="big-emoji reveal emoji-bounce">🏠</div>
+  <h1 class="hero-title gradient-rainbow reveal reveal-delay-1">למה אני צריך<br>לעזור בבית?</h1>
+  <p class="subtitle reveal reveal-delay-2">התשובה עשויה להפתיע אותך!</p>
+</div>
+
+<!-- SLIDE 2: Question -->
+<div class="slide bg-purple">
+  <p class="statement reveal">שאלה:</p>
+  <h1 class="hero-title reveal reveal-delay-1" style="margin-top: 20px;">מה משותף<br>לסופר-גיבור<br>ולך?</h1>
+</div>
+
+<!-- SLIDE 3: Answer -->
+<div class="slide bg-black">
+  <div class="big-emoji reveal">🦸</div>
+  <p class="statement reveal reveal-delay-1">שניכם יכולים<br>להציל את היום!</p>
+  <p class="subtitle reveal reveal-delay-2">(רק שאתה עושה את זה בבית...)</p>
+</div>
+
+<!-- SLIDE 4: Reason 1 -->
+<div class="slide bg-blue">
+  <div class="reason-card reveal">
+    <div class="reason-emoji">💪</div>
+    <div class="reason-title">אתה נהיה חזק יותר!</div>
+    <div class="reason-desc">לא פיזית (אם כי גם!) - אלא מבפנים.<br>כשאתה עוזר, אתה מרגיש מסוגל לעשות דברים קשים.</div>
+  </div>
+</div>
+
+<!-- SLIDE 5: Reason 2 -->
+<div class="slide bg-green">
+  <div class="reason-card reveal">
+    <div class="reason-emoji">🌟</div>
+    <div class="reason-title">אתה חשוב למשפחה!</div>
+    <div class="reason-desc">המשפחה שלך צריכה אותך!<br>בלעדיך, הבית לא יכול לעבוד טוב.</div>
+  </div>
+</div>
+
+<!-- SLIDE 6: Reason 3 -->
+<div class="slide bg-orange">
+  <div class="reason-card reveal">
+    <div class="reason-emoji">🎓</div>
+    <div class="reason-title">אתה לומד כישורי-על!</div>
+    <div class="reason-desc">כביסה, בישול, ניקיון - כל זה דברים שתצטרך<br>כשתהיה גדול. עדיף ללמוד עכשיו!</div>
+  </div>
+</div>
+
+<!-- SLIDE 7: Reason 4 -->
+<div class="slide bg-pink">
+  <div class="reason-card reveal">
+    <div class="reason-emoji">🚀</div>
+    <div class="reason-title">זה עוזר לך בעתיד!</div>
+    <div class="reason-desc">מחקרים מראים: ילדים שעוזרים בבית בגיל 3-4<br>מצליחים יותר כשהם גדולים! (אמת!)</div>
+  </div>
+</div>
+
+<!-- SLIDE 8: Reason 5 -->
+<div class="slide bg-purple">
+  <div class="reason-card reveal">
+    <div class="reason-emoji">❤️</div>
+    <div class="reason-title">זו דרך להגיד "תודה"</div>
+    <div class="reason-desc">ההורים שלך עושים הרבה בשבילך.<br>כשאתה עוזר, אתה אומר להם תודה בלי מילים.</div>
+  </div>
+</div>
+
+<!-- SLIDE 9: The Secret -->
+<div class="slide bg-black">
+  <div class="glow-circle center"></div>
+  <p class="statement reveal">הסוד?</p>
+  <h1 class="hero-title gradient-rainbow reveal reveal-delay-1" style="margin-top: 20px;">זה לא באמת<br>"עזרה"</h1>
+  <p class="subtitle reveal reveal-delay-2">זה להיות חלק מקסם שנקרא "משפחה"! ✨</p>
+</div>
+
+<!-- SLIDE 10: Final -->
+<div class="slide bg-purple">
+  <div class="big-emoji reveal">🌈</div>
+  <h1 class="hero-title reveal reveal-delay-1" style="font-size: clamp(2.5rem, 6vw, 5rem);">אז בפעם הבאה<br>שמבקשים ממך<br>לעזור...</h1>
+  <p class="statement reveal reveal-delay-2" style="margin-top: 30px; color: var(--yellow);">תזכור שאתה סופר-גיבור! 🦸</p>
+</div>
+
+</div>
+
+<!-- Navigation -->
+<div class="navigation">
+  <div class="nav-dot active"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+  <div class="nav-dot"></div>
+</div>
+
+<div class="nav-arrow prev">←</div>
+<div class="nav-arrow next">→</div>
+
+<script>
+let currentSlide = 0;
+const slides = document.querySelectorAll('.slide');
+const dots = document.querySelectorAll('.nav-dot');
+const totalSlides = slides.length;
+
+function showSlide(n) {
+  slides[currentSlide].classList.remove('active');
+  dots[currentSlide].classList.remove('active');
+  
+  currentSlide = (n + totalSlides) % totalSlides;
+  
+  slides[currentSlide].classList.add('active');
+  dots[currentSlide].classList.add('active');
+}
+
+function nextSlide() { showSlide(currentSlide + 1); }
+function prevSlide() { showSlide(currentSlide - 1); }
+
+document.querySelector('.nav-arrow.next').addEventListener('click', nextSlide);
+document.querySelector('.nav-arrow.prev').addEventListener('click', prevSlide);
+
+dots.forEach((dot, index) => {
+  dot.addEventListener('click', () => showSlide(index));
+});
+
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'ArrowRight' || e.key === ' ') nextSlide();
+  if (e.key === 'ArrowLeft') prevSlide();
+});
+
+let touchStartX = 0;
+document.addEventListener('touchstart', (e) => {
+  touchStartX = e.touches[0].clientX;
+});
+
+document.addEventListener('touchend', (e) => {
+  const touchEndX = e.changedTouches[0].clientX;
+  if (touchStartX - touchEndX > 50) nextSlide();
+  if (touchEndX - touchStartX > 50) prevSlide();
+});
+</script>
+
+</body>
+</html>
